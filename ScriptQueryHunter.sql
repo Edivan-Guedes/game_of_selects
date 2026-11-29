@@ -439,3 +439,91 @@ INSERT INTO grupoMissao (fkCacador, fkMissao) VALUES
 (1, 24), (2, 24), (6, 24), (7, 24),  
 (3, 25), (4, 25), (5, 25), (8, 25);   
 
+-- SELECTS FACÉIS
+
+-- Traga o nome de todas as armas que sejam do tipo Cortante, ordene pelo ataque da arma.
+SELECT nomeArma FROM arma
+WHERE tipoArma = 'Cortante'
+ORDER BY atkArma;
+ 
+-- Traga o nome e o elemento da arma que tenha "gore" em seu nome. 
+SELECT nomeArma, elementoArma FROM arma
+WHERE nomeArma LIKE '%gore%';
+
+-- Traga o nome e o ataque das armas que tenham "Espada" em seu nome, e um ataque maior do que 100.
+SELECT nomeArma, atkArma FROM arma
+WHERE nomeArma LIKE 'Espada%' AND atkArma > 100;
+
+-- Traga o nome das armas que tenham "Fatalis" em seu nome, ordene de forma decrescente
+SELECT * FROM arma
+WHERE nomeArma LIKE '%fatalis%'
+ORDER BY atkArma DESC;
+
+-- SELECTS MÉDIOS
+
+-- Traga a contagem de quantas armas o caçador "Pocopino" tem. 
+SELECT COUNT(idArma) FROM arma
+JOIN armaCacador ON fkArma = idArma
+JOIN cacador ON fkCacador = idCacador
+WHERE nomeCacador = 'Pocopino';
+
+-- Um acidente em campo ocorreu, o caçador "Royzin" tentou criar um golpe novo e sua propria arma o atingiu, Traga a quantidade de vida que ele tinha com saude cheia e tambem a quantidade de vida que ele ficou depois do acidente, Use Concat para trazer os dados em uma só mensagem.
+SELECT CONCAT('Vida antes do ataque ',hpCacador, ' Vida depois do ataque acidental ' ,(hpCacador - atkArma)) AS Acidente_em_campo FROM arma
+JOIN armaCacador ON fkArma = idArma
+JOIN cacador ON fkCacador = idCacador
+WHERE nomeCacador = 'Royzin';
+
+-- O caçador "Pocopino" é especialista em armas do elemento Água, traga o nome de todas as armas, seu elemento, o nome do dono dessa arma e além disso um campo que diz se o caçador é especialista ou não com aquela arma. 
+SELECT 
+nomeArma,
+nomeCacador,
+elementoArma,
+CASE
+	WHEN elementoArma = 'Àgua' THEN 'especialista'
+    ELSE 'não especialista'
+END AS 'especialidade'
+FROM arma
+JOIN armaCacador ON fkArma = idArma
+JOIN cacador ON fkCacador = idCacador
+WHERE nomeCacador = 'Pocopino';
+
+-- O caçador "SixSeveru" é especialista em armas do elemento Raio, traga o nome de todas as armas, seu elemento, o nome do dono dessa arma e além disso um campo que diz se o caçador é especialista ou não com aquela arma.
+SELECT 
+nomeArma,
+nomeCacador,
+elementoArma,
+CASE
+	WHEN elementoArma = 'Raio' THEN 'especialista'
+    ELSE 'não especialista'
+END AS 'especialidade'
+FROM arma
+JOIN armaCacador ON fkArma = idArma
+JOIN cacador ON fkCacador = idCacador
+WHERE nomeCacador = 'SixSeveru';
+
+-- Traga a media de dano de todas as armas que são do elemento Dragão e pertencem ao caçador "Rau"
+SELECT AVG(atkArma) FROM arma
+JOIN armaCacador ON fkArma = idArma
+JOIN cacador ON fkCacador = idCacador
+WHERE elementoArma = 'Dragão' AND nomeCacador = 'Rau';
+
+-- SELECTS DIFICEIS
+
+-- Traga o nome do caçador, nome do monstro, nome da missao e sua urgencia da missao "Pique-Esconde no Parque"
+SELECT 
+nomeCacador, 
+nomeArma, 
+nomeMonstro, 
+nomeMissao,
+urgenciaMissao
+FROM cacador
+JOIN grupoMissao ON fkCacador = idCacador
+JOIN missao ON fkMissao = idMissao
+JOIN monstrosMissao AS MM ON MM.fkMissao = idMissao
+JOIN monstro ON fkMonstro = idMonstro
+JOIN armaCacador AS AM ON AM.fkCacador = idCacador
+JOIN arma ON fkArma = idArma
+WHERE nomeMissao = 'Pique-Esconde no parque'
+GROUP BY nomeCacador, nomeMonstro, nomeMissao, nomeArma, urgenciaMissao; 
+
+-- CHALLENGES
