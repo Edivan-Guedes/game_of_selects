@@ -559,7 +559,28 @@ JOIN arma ON fkArma = idArma
 WHERE nomeMissao = 'Pique-Esconde no parque'
 GROUP BY nomeCacador, nomeMonstro, nomeMissao, nomeArma, urgenciaMissao; 
 
-SELECT * FROM mapa;
--- Mostre o nome, arma e amigato de todos os caçadores que tem missões em Guianases
+SELECT * FROM cacador;
+SELECT * FROM missao;
+SELECT * FROM armaCacador;
+SELECT * FROM amigato;
 
+-- Mostre o nome, arma e amigato de todos os caçadores que tem missões na linha vermelha
+SELECT 
+    c.nomeCacador AS 'Caçador',
+    a.nomeArma AS 'Arma',
+    am.nomeAmigato AS 'Amigato'
+FROM cacador AS c
+JOIN amigato AS am 
+    ON am.fkCacador = c.idCacador
+JOIN armaCacador AS ac 
+    ON ac.fkCacador = c.idCacador
+JOIN arma AS a 
+    ON a.idArma = ac.fkArma
+JOIN grupoMissao AS gm 
+    ON gm.fkCacador = c.idCacador
+JOIN missao AS m 
+    ON m.idMissao = gm.fkMissao
+JOIN mapa AS mp 
+    ON mp.idMapa = m.fkMapa
+WHERE mp.nomeMapa = 'Linha Vermelha';
 -- CHALLENGES
