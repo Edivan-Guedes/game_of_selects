@@ -524,7 +524,10 @@ JOIN armaCacador ON fkArma = idArma
 JOIN cacador ON fkCacador = idCacador
 WHERE elementoArma = 'Dragão' AND nomeCacador = 'Rau';
 
--- Traga as missões, a localidade, e seus valores de recompensa, classificados como Recompensa de Mestre, quando acima de 20 mil, Recompensa Experiente, quando abaixo de 20 mil e acima de 10 mil, e Recompensa de Iniciante, quando abaixo de 10 mil
+/* Traga as missões, a localidade, e seus valores de recompensa, classificados como 
+Recompensa de Mestre, quando acima de 20 mil, Recompensa Experiente, quando abaixo de 20 mil e acima de 10 mil, e Recompensa de Iniciante, quando abaixo de 10 mil, 
+ordenando da mais cara para a mais barata
+*/
 SELECT nomeMissao,
 nomeMapa,
 CASE
@@ -534,7 +537,9 @@ CASE
 END AS Recompensas
 FROM missao
 JOIN mapa
-ON missao.fkMapa = mapa.idMapa;
+ON missao.fkMapa = mapa.idMapa
+ORDER BY recompensaMissao DESC;
+
 -- SELECTS DIFICEIS
 
 -- Traga o nome do caçador, nome do monstro, nome da missao e sua urgencia da missao "Pique-Esconde no Parque"
@@ -553,5 +558,8 @@ JOIN armaCacador AS AM ON AM.fkCacador = idCacador
 JOIN arma ON fkArma = idArma
 WHERE nomeMissao = 'Pique-Esconde no parque'
 GROUP BY nomeCacador, nomeMonstro, nomeMissao, nomeArma, urgenciaMissao; 
+
+SELECT * FROM mapa;
+-- Mostre o nome, arma e amigato de todos os caçadores que tem missões em Guianases
 
 -- CHALLENGES
