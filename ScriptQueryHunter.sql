@@ -441,6 +441,7 @@ INSERT INTO grupoMissao (fkCacador, fkMissao) VALUES
 
 -- SELECTS FACÉIS
 
+-- Armas
 -- Traga o nome de todas as armas que sejam do tipo Cortante, ordene pelo ataque da arma.
 SELECT nomeArma FROM arma
 WHERE tipoArma = 'Cortante'
@@ -458,6 +459,22 @@ WHERE nomeArma LIKE 'Espada%' AND atkArma > 100;
 SELECT * FROM arma
 WHERE nomeArma LIKE '%fatalis%'
 ORDER BY atkArma DESC;
+
+-- Missões
+
+-- Traga todas as missões que se deve caçar um "Deviljho"
+SELECT *
+FROM missao
+WHERE descricaoMissao LIKE '%Deviljho%';
+
+-- Traga todas as missões de 9 estrelas que durem menos de 40 minutos
+SELECT * FROM missao
+WHERE duracaoMinutosMissao < 40 AND
+urgenciaMissao = '9 Estrelas';
+
+-- Traga todas as missões que paguem mais de 18000 de recompensa
+SELECT * FROM missao
+WHERE recompensaMissao > 18000;
 
 -- SELECTS MÉDIOS
 
@@ -507,6 +524,17 @@ JOIN armaCacador ON fkArma = idArma
 JOIN cacador ON fkCacador = idCacador
 WHERE elementoArma = 'Dragão' AND nomeCacador = 'Rau';
 
+-- Traga as missões, a localidade, e seus valores de recompensa, classificados como Recompensa de Mestre, quando acima de 20 mil, Recompensa Experiente, quando abaixo de 20 mil e acima de 10 mil, e Recompensa de Iniciante, quando abaixo de 10 mil
+SELECT nomeMissao,
+nomeMapa,
+CASE
+	WHEN recompensaMissao > 20000 THEN 'Recompensa de Mestre'
+    WHEN recompensaMissao BETWEEN 10000 AND 20000 THEN 'Recompensa Experiente'
+    WHEN recompensaMissao < 10000 THEN 'Recompensa Iniciante'
+END AS Recompensas
+FROM missao
+JOIN mapa
+ON missao.fkMapa = mapa.idMapa;
 -- SELECTS DIFICEIS
 
 -- Traga o nome do caçador, nome do monstro, nome da missao e sua urgencia da missao "Pique-Esconde no Parque"
