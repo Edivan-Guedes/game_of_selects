@@ -439,15 +439,14 @@ INSERT INTO grupoMissao (fkCacador, fkMissao) VALUES
 (1, 24), (2, 24), (6, 24), (7, 24),  
 (3, 25), (4, 25), (5, 25), (8, 25);   
 
--- SELECTS FACÉIS
+-- SELECTs Fáceis
 
--- Armas
 -- Traga o nome de todas as armas que sejam do tipo Cortante, ordene pelo ataque da arma.
 SELECT nomeArma FROM arma
 WHERE tipoArma = 'Cortante'
 ORDER BY atkArma;
- 
--- Traga o nome e o elemento da arma que tenha "gore" em seu nome. 
+
+-- Traga o nome e o elemento da arma que tenha "gore" em seu nome.
 SELECT nomeArma, elementoArma FROM arma
 WHERE nomeArma LIKE '%gore%';
 
@@ -455,12 +454,10 @@ WHERE nomeArma LIKE '%gore%';
 SELECT nomeArma, atkArma FROM arma
 WHERE nomeArma LIKE 'Espada%' AND atkArma > 100;
 
--- Traga o nome das armas que tenham "Fatalis" em seu nome, ordene de forma decrescente
+-- Traga todas as informações das armas que tenham "Fatalis" em seu nome, ordene pelo ataque do maior para o menor.
 SELECT * FROM arma
 WHERE nomeArma LIKE '%fatalis%'
 ORDER BY atkArma DESC;
-
--- Missões
 
 -- Traga todas as missões que se deve caçar um "Deviljho"
 SELECT *
@@ -476,9 +473,54 @@ urgenciaMissao = '9 Estrelas';
 SELECT * FROM missao
 WHERE recompensaMissao > 18000;
 
--- SELECTS MÉDIOS
+-- Retorne o nome dos mapas ordenados pelo clima em ordem decrescente.
+SELECT nomeMapa FROM mapa ORDER BY climaMapa DESC;
 
--- Traga a contagem de quantas armas o caçador "Pocopino" tem. 
+-- Retorne o nome e a categoria dos mapas onde o clima é extremo ou controlado.
+SELECT nomeMapa, categoriaMapa FROM mapa WHERE climaMapa IN ('Extremo', 'Controlado');
+
+-- Liste o nome e a defesa das armaduras com defesa de 120 ou mais, ordenado pela defesa da armadura da maior para a menor
+SELECT nomeArmadura, defesaArmadura
+FROM armadura
+WHERE defesaArmadura >= 120
+ORDER BY defesaArmadura DESC;
+
+-- Liste o nome e a defesa das armaduras que contenham a letra "k" em algum lugar, da menor defesa para a maior.
+SELECT nomeArmadura, defesaArmadura
+FROM armadura
+WHERE nomeArmadura LIKE '%k%'
+ORDER BY defesaArmadura ASC;
+
+-- Liste o nome e o gênero das caçadoras do gênero Feminino cujo nome termina com "a", em ordem alfabética.
+SELECT nomeCacador, generoCacador
+FROM cacador
+WHERE generoCacador = 'Feminino'
+  AND nomeCacador LIKE '%a'
+ORDER BY nomeCacador ASC;
+
+-- Liste o nome e o HP dessesdos caçadores de genero masculino que tenham fkGuilda = 3, em ordem alfabética decrescente.
+SELECT nomeCacador, hpCacador
+FROM cacador
+WHERE fkGuilda = 3
+  AND generoCacador = 'Masculino'
+ORDER BY nomeCacador DESC;
+
+-- Liste o nome, o ataque e a descrição dos monstros cuja descrição contém a palavra "gelo", do menor ataque para o maior.
+SELECT nomeMonstro, atkMonstro, descricaoMonstro
+FROM monstro
+WHERE descricaoMonstro LIKE '%gelo%'
+ORDER BY atkMonstro ASC;
+
+-- Liste o nome, a espécie e o ataque dos monstros que não são da espécie "Dragão Ancião" e têm ataque igual ou maior que 140, ordenando pelo ataque do maior ao menor
+SELECT nomeMonstro, especieMonstro, atkMonstro
+FROM monstro
+WHERE especieMonstro <> 'Dragão Ancião'
+  AND atkMonstro >= 140
+ORDER BY atkMonstro DESC;
+
+-- SELECTs Médios
+
+-- Traga a contagem de quantas armas o caçador "Pocopino" tem.
 SELECT COUNT(idArma) FROM arma
 JOIN armaCacador ON fkArma = idArma
 JOIN cacador ON fkCacador = idCacador
@@ -490,13 +532,13 @@ JOIN armaCacador ON fkArma = idArma
 JOIN cacador ON fkCacador = idCacador
 WHERE nomeCacador = 'Royzin';
 
--- O caçador "Pocopino" é especialista em armas do elemento Água, traga o nome de todas as armas, seu elemento, o nome do dono dessa arma e além disso um campo que diz se o caçador é especialista ou não com aquela arma. 
+-- O caçador "Pocopino" é especialista em armas do elemento Água, traga o nome de todas as armas, seu elemento, o nome do dono dessa arma e além disso um campo que diz se o caçador é especialista ou não com aquela arma.
 SELECT 
 nomeArma,
 nomeCacador,
 elementoArma,
 CASE
-	WHEN elementoArma = 'Àgua' THEN 'especialista'
+	WHEN elementoArma = 'Água' THEN 'especialista'
     ELSE 'não especialista'
 END AS 'especialidade'
 FROM arma
@@ -524,25 +566,60 @@ JOIN armaCacador ON fkArma = idArma
 JOIN cacador ON fkCacador = idCacador
 WHERE elementoArma = 'Dragão' AND nomeCacador = 'Rau';
 
-/* Traga as missões, a localidade, e seus valores de recompensa, classificados como 
-Recompensa de Mestre, quando acima de 20 mil, Recompensa Experiente, quando abaixo de 20 mil e acima de 10 mil, e Recompensa de Iniciante, quando abaixo de 10 mil, 
-ordenando da mais cara para a mais barata
-*/
+-- Traga as missões, a localidade, e seus valores de recompensa, classificados como
+-- Recompensa de Mestre, quando acima de 20 mil, Recompensa Experiente, quando abaixo de 20 mil e acima de 10 mil, e Recompensa de Iniciante, quando abaixo de 10 mil,
+-- ordenando da mais cara para a mais barata
 SELECT nomeMissao,
 nomeMapa,
 CASE
-	WHEN recompensaMissao > 20000 THEN 'Recompensa de Mestre'
-    WHEN recompensaMissao BETWEEN 10000 AND 20000 THEN 'Recompensa Experiente'
-    WHEN recompensaMissao < 10000 THEN 'Recompensa Iniciante'
+           WHEN recompensaMissao > 20000 THEN 'Recompensa de Mestre'
+           WHEN recompensaMissao BETWEEN 10000 AND 20000 THEN 'Recompensa Experiente'
+           WHEN recompensaMissao < 10000 THEN 'Recompensa Iniciante'
 END AS Recompensas
 FROM missao
 JOIN mapa
 ON missao.fkMapa = mapa.idMapa
 ORDER BY recompensaMissao DESC;
 
--- SELECTS DIFICEIS
+-- Traga o nome dos monstros acompanhando o nome da missão dele
+SELECT nomeMonstro AS 'Nome criatura', nomeMissao AS 'Nome expedição' FROM monstro
+	JOIN monstrosMissao ON monstro.idMonstro = monstrosMissao.fkMonstro
+    JOIN missao ON missao.idMissao = monstrosMissao.fkMissao;
 
--- Traga o nome do caçador, nome do monstro, nome da missao e sua urgencia da missao "Pique-Esconde no Parque"
+-- Traga a contagem de quantas missões se passam em mapa de clima extremo.
+SELECT COUNT(*) AS quantidade_missoes_clima_extremo
+FROM missao
+JOIN mapa ON missao.fkMapa = mapa.idMapa
+WHERE mapa.climaMapa = 'Extremo';
+
+-- Precisamos saber quais são as fraquezas e tipagem elemental dos monstros, traga esses dados usando CASE e quando o monstro tiver o tipo como 'nenhum' marque como 'tipo indefinido' (Use alias para melhorar a visualização do usuário) (Tipos = Água, Gelo, Veneno, Raio, Dragão, Fogo, Nenhum / Respectivas fraquezas: Raio, Fogo, Indefinido, Gelo, Dragão, Água, Indefinido)
+SELECT nomeMonstro AS 'Nome criatura', elementoMonstro AS 'Elemento',
+	CASE 
+		WHEN elementoMonstro = 'Água' THEN 'Raio'
+        WHEN elementoMonstro = 'Gelo' THEN 'Fogo'
+        WHEN elementoMonstro = 'Veneno' THEN 'Indefinido (Veneno)'
+        WHEN elementoMonstro = 'Raio' THEN 'Gelo'
+        WHEN elementoMonstro = 'Dragão' THEN 'Dragão'
+        WHEN elementoMonstro = 'Fogo' THEN 'Água'
+        ELSE 'Indefinido'
+	END AS 'Fraqueza criatura'
+FROM monstro;
+
+-- Traga as missões com a maior quantidade de estrelas na urgência e o nome dos monstros dela (Utilize alias para melhor visualização)
+SELECT
+    m.nomeMonstro AS 'Nome criatura',
+    mi.urgenciaMissao AS 'Urgencia da missao (mais alto)'
+FROM monstro m
+JOIN monstrosMissao mm ON m.idMonstro = mm.fkMonstro
+JOIN missao mi ON mi.idMissao = mm.fkMissao
+WHERE mi.urgenciaMissao = (
+    SELECT MAX(urgenciaMissao)
+    FROM missao
+);
+
+-- SELECTs Difíceis
+
+-- Traga o nome do caçador, o nome da arma, o nome do monstro, nome da missao e sua urgencia da missao "Pique-Esconde no Parque"
 SELECT 
 nomeCacador, 
 nomeArma, 
@@ -557,12 +634,7 @@ JOIN monstro ON fkMonstro = idMonstro
 JOIN armaCacador AS AM ON AM.fkCacador = idCacador
 JOIN arma ON fkArma = idArma
 WHERE nomeMissao = 'Pique-Esconde no parque'
-GROUP BY nomeCacador, nomeMonstro, nomeMissao, nomeArma, urgenciaMissao; 
-
-SELECT * FROM cacador;
-SELECT * FROM missao;
-SELECT * FROM armaCacador;
-SELECT * FROM amigato;
+GROUP BY nomeCacador, nomeMonstro, nomeMissao, nomeArma, urgenciaMissao;
 
 -- Mostre o nome, arma e amigato de todos os caçadores que tem missões na linha vermelha
 SELECT 
@@ -583,4 +655,72 @@ JOIN missao AS m
 JOIN mapa AS mp 
     ON mp.idMapa = m.fkMapa
 WHERE mp.nomeMapa = 'Linha Vermelha';
--- CHALLENGES
+
+-- Mostre o nome da missão, a urgência, a recompensa, quantas de guildas distintas que participaram, quantos caçadores participaram e quantos desses eram da SPTechGuild.
+-- Ordene pela quantidade de membros da SPTechGuild decrescente.
+SELECT mi.nomeMissao,
+       mi.urgenciaMissao,
+       COUNT(DISTINCT c.fkGuilda) AS qtdGuildas,
+       COUNT(gm.fkCacador) AS qtdCacadores,
+       SUM(CASE WHEN g.nomeGuilda = 'SPTechGuild' THEN 1 ELSE 0 END) AS cacadoresSPTech
+FROM missao AS mi
+JOIN grupoMissao AS gm ON gm.fkMissao = mi.idMissao
+JOIN cacador AS c ON c.idCacador = gm.fkCacador
+JOIN guilda AS g ON g.idGuilda = c.fkGuilda
+GROUP BY mi.idMissao, mi.nomeMissao, mi.urgenciaMissao, mi.recompensaMissao
+ORDER BY cacadoresSPTech DESC;
+
+-- Para cada espécie de monstro, traga a soma de HP, a soma de ATK, e a quantidade de monstros pertencentes a aquela espécie. Ordene pela quantidade de monstros decrescente.
+SELECT m.especieMonstro, SUM(m.hpMonstro) AS somaHp, SUM(atkMonstro) AS somaAtk, COUNT(*) AS qntMonstros FROM monstro AS m
+GROUP BY m.especieMonstro
+ORDER BY qntMonstros DESC;
+
+-- Os caçadores responsáveis pela missão "Invasão Inesperada!" combinaram um ataque surpresa contra o monstro Blagonga pelo bem do transporte público!
+-- Traga o nome de cada caçador da missão, a soma do ataque de todas as suas armas, e a porcentagem de HP que este ataque irá tirar do blagonga. Use CONCAT e ROUND para colocar a porcentagem e arrendondar em duas casas
+SELECT c.nomeCacador, SUM(a.atkArma) AS somaAtk, CONCAT(ROUND(SUM(a.atkArma) / monst.hpMonstro * 100, 2), '%') AS porcentagemHp
+FROM cacador AS c
+JOIN armaCacador AS ac ON ac.fkCacador = c.idCacador
+JOIN arma AS a ON a.idArma = ac.fkArma
+JOIN grupoMissao AS gm ON c.idCacador = gm.fkCacador
+JOIN missao AS m ON m.idMissao = gm.fkMissao
+JOIN monstrosMissao AS mm ON mm.fkMissao = m.idMissao
+JOIN monstro AS monst ON mm.fkMonstro = monst.idMonstro
+WHERE m.nomeMissao = 'Invasão Inesperada!'
+GROUP BY c.idCacador, c.nomeCacador, monst.hpMonstro;
+
+-- SELECTs Challenge
+
+-- O Dragão Negro Alatreon surgiu durante a missão "Crepúsculo Elemental" e começou a carregar seu ataque mais temido: o Julgamento Escaton. A única forma de resistir é causar muito dano elemental antes da explosão.
+-- Faça um SELECT que traga, para cada caçador que participou da missão "Crepúsculo Elemental":
+-- o nome do caçador e sua guilda;
+-- a quantidade de armas elementais que ele possui (ignore armas de elemento "Nenhum");
+-- a soma do ataque dessas armas;
+-- uma coluna de status: se a soma do ataque for igual ou maior que 350, mostre "Resistiu ao Julgamento"; caso contrário, "Derrotado".
+-- Ordene pela soma do ataque, da maior para a menor.
+SELECT c.nomeCacador, g.nomeGuilda, COUNT(ac.fkArma) AS qntArmasElementais, SUM(a.atkArma) AS somaAtkElemental, CASE
+           WHEN SUM(a.atkArma) >= 350 THEN 'Resistiu ao Julgamento'
+           ELSE 'Derrotado'
+       END AS 'status'
+FROM cacador AS c
+JOIN guilda AS g ON g.idGuilda = c.fkGuilda
+JOIN grupoMissao AS gm ON gm.fkCacador = c.idCacador
+JOIN missao AS mi ON mi.idMissao = gm.fkMissao
+JOIN armaCacador AS ac ON ac.fkCacador = c.idCacador
+JOIN arma AS a ON a.idArma = ac.fkArma
+WHERE a.elementoArma <> 'Nenhum'
+  AND mi.nomeMissao = 'Crepúsculo Elemental'
+GROUP BY c.idCacador, c.nomeCacador, g.nomeGuilda
+ORDER BY somaAtkElemental DESC;
+
+-- Os pesquisadores da Guilda querem saber quais monstros de grande porte mais deram trabalho aos caçadores.
+-- Mostre o nome do monstro, sua espécie, seu HP, em quantas missões diferentes ele apareceu e quantos caçadores diferentes já o enfrentaram.
+-- Liste apenas os monstros cujo HP seja maior que a média de HP de todos os monstros.
+-- Ordene pela quantidade de caçadores, do maior para o menor.
+SELECT m.nomeMonstro, m.especieMonstro, m.hpMonstro, COUNT(DISTINCT mm.fkMissao) AS qntMissoesDiferentes, COUNT(DISTINCT gm.fkCacador) AS qntCacadoresDistintos
+FROM monstro AS m 
+JOIN monstrosMissao AS mm ON mm.fkMonstro = m.idMonstro
+JOIN missao AS mi ON mi.idMissao = mm.fkMissao
+JOIN grupoMissao AS gm ON gm.fkMissao = mi.idMissao
+WHERE m.hpMonstro > (SELECT AVG(hpMonstro) FROM monstro)
+GROUP BY m.idMonstro, m.nomeMonstro, m.especieMonstro, m.hpMonstro
+ORDER BY qntCacadoresDistintos DESC;
